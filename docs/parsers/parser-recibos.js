@@ -170,7 +170,9 @@ function _parsePage(text, pageNum) {
 
     // --- Entre contribuciones y conceptos: obtener SUELDO BRUTO ---
     if (state === 'PRE_CONCEPTOS') {
-      const m = line.match(/^SUELDO BRUTO\s+\$\s*([\d.,]+)/);
+      // El rótulo varía según la plantilla: 'SUELDO BRUTO $ ...' o, desde diciembre 2026,
+      // 'SUELDO BRUTO DEL MES $ ...'. Si no matchea, el bruto queda null en TODOS los recibos.
+      const m = line.match(/^SUELDO BRUTO(?:\s+DEL\s+MES)?\s+\$\s*([\d.,]+)/);
       if (m) {
         rp.bruto = parseMoney(m[1]);
         continue;

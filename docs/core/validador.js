@@ -36,6 +36,13 @@ function _is_contrib(codigo) {
   return _enContribRange(n);
 }
 
+// Excepcion a "contribuciones solo por total": estos codigos SI se comparan linea por linea
+// contra la seccion del empleador del recibo. Son las contribuciones al FAL (Fondo de
+// Asistencia Laboral): 6097 la del mes y 6098 la del SAC. Como el FAL se compensa con una
+// baja de otras contribuciones, un FAL mal calculado puede no mover el total; por eso se
+// exige que este en el recibo y con el mismo importe que en la liquidacion.
+const _CONTRIB_POR_LINEA = new Set(['6097', '6098']);
+
 // Formatea un monto al estilo AR '1.234.567,89'. Replica _fmt de Python.
 // Devuelve 'N/D' cuando el valor es null/undefined (None en Python).
 export function _fmt(v) {
@@ -177,11 +184,14 @@ function _validar_empleado(liqui, recibo, match_via = 'legajo') {
     // de Excel marca asi las contribuciones/provisiones (a la derecha del NETO),
     // que pueden tener codigos fuera del rango 6050-7099 (ej. provisiones 3570).
     // En la ruta PDF columna es siempre '' => esta condicion no altera su resultado.
-    if (_is_contrib(c.codigo) || c.columna === 'CONTRIB') {
+    // Excepcion: los codigos de _CONTRIB_POR_LINEA (FAL) no se saltean; se buscan
+    // directamente en la seccion del empleador del recibo.
+    const porLinea = _CONTRIB_POR_LINEA.has(String(c.codigo));
+    if ((_is_contrib(c.codigo) || c.columna === 'CONTRIB') && !porLinea) {
       continue;
     }
 
-    let rc = Object.prototype.hasOwnProperty.call(recibo_conceptos, c.codigo)
+    let rc = !porLinea && Object.prototype.hasOwnProperty.call(recibo_conceptos, c.codigo)
       ? recibo_conceptos[c.codigo]
       : undefined;
     let enSeccionPatronal = false;
