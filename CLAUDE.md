@@ -149,6 +149,14 @@ la versión JS. La versión canónica es la de `docs/` (JavaScript).
 - **Contribuciones:** sólo por total, no línea por línea. Se saltean los códigos del rango
   6050–7099 y los marcados `columna='CONTRIB'` (el Excel marca así las de la derecha del NETO,
   que incluyen provisiones con códigos fuera de ese rango).
+- **Excepción: el FAL se compara línea por línea** (decidido 2026-12-17). Los códigos **6097**
+  (contribución al Fondo de Asistencia Laboral del mes) y **6098** (la del SAC) son contribuciones
+  del rango 6050–7099, pero **no** se saltean: tienen que estar en la sección del empleador del
+  recibo con el mismo importe que en la liquidación (`_CONTRIB_POR_LINEA` en `core/validador.js`).
+  Por qué: el FAL se compensa con una baja de otras contribuciones, así que un FAL mal calculado
+  puede no mover el total. En el primer lote con FAL (diciembre 2026) aparecieron recibos con el
+  FAL impreso al doble de la liquidación, que el control por total solo no señalaba como FAL.
+  Vale para la ruta PDF y la ruta Excel. El resto de las contribuciones sigue sólo por total.
 - **El total de contribuciones de la liquidación se lee de `Total Contribuciones:`, NO de
   `Costo Laboral:`** (corregido 2026-08-04, invierte la prioridad anterior). Las plantillas Meta 4
   imprimen los dos rótulos y **no son sinónimos**: cuando el convenio tiene aportes a terceros
@@ -289,6 +297,19 @@ empleados de ese lote se pasó de **43 OK · 551 con error · 37 sin par** a **6
 3. **Concepto 5700 `Base Maternidad LSD`.** Ver la regla de conceptos internos.
 4. **Empleados con varios recibos en el mismo PDF** (mes + ajustes retroactivos). Ver la regla de
    multi-bloque y la de la torta.
+
+### Variantes de formato Meta 4 soportadas (diciembre 2026)
+
+1. **Rótulo `SUELDO BRUTO DEL MES`.** El recibo de diciembre 2026 cambió el rótulo del total
+   (`SUELDO BRUTO $ …` → `SUELDO BRUTO DEL MES $ …`). El parser exigía el rótulo viejo y dejaba
+   el bruto en `null` en **todos** los recibos (`Bruto … (uno es N/D)` en el 100% del lote).
+   Ahora acepta los dos.
+2. **Conceptos del FAL (6097 / 6098).** Ver la regla de negocio de arriba.
+
+**Golden: NO re-verificado con este cambio.** Los PDF de junio no estaban disponibles en la sesión
+en que se hizo. Los dos cambios son aditivos (un rótulo opcional y dos códigos que en junio no
+existían), así que no deberían mover el 531 / 519 / 12 / 0, pero **hay que correr `/verify-golden`
+antes de mergear**.
 
 ### Casos conocidos a revisar manualmente
 - **Recibos con el `SUELDO BRUTO` impreso al doble.** El recibo imprime en el encabezado y en
