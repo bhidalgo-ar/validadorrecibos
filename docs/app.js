@@ -723,9 +723,9 @@ function legajoNota(r) {
 
 function renderContext() {
   const fmt = (d) => {
-    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const dd = String(d.getDate()).padStart(2, '0'), mes = String(d.getMonth() + 1).padStart(2, '0');
     const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-    return `${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()}, ${hh}:${mm}`;
+    return `${dd}/${mes}/${d.getFullYear()}, ${hh}:${mm}`;
   };
   const cli = clientName();
   const items = [
@@ -879,7 +879,7 @@ function renderTable() {
   tb.innerHTML = rows.flatMap((e) => {
     const s = SC_MAP[e.resultado] || 'sinpar';
     const hi = e.hallazgos && e.hallazgos.length > 0;
-    const t = e.torta != null ? e.torta.toFixed(2) + '%' : '—';
+    const t = e.torta != null ? e.torta.toFixed(2).replace('.', ',') + '%' : '—';
     const tc = e.torta != null && Math.abs(e.torta - 100) <= 1 ? 'ok' : 'warn';
     const tags = tipoSummary(e);
     const main = `<tr class="row s-${s}${hi ? ' hi' : ''}" data-leg="${esc(e.legajo)}">
@@ -897,7 +897,7 @@ function renderTable() {
       <table class="dt"><thead><tr><th>Tipo</th><th>Código</th><th>Descripción / Detalle</th>
       <th class="r">Liquidación</th><th class="r">Recibo</th><th class="r">Diferencia</th></tr></thead><tbody>
       ${e.hallazgos.map((h) => `<tr>
-        <td><span class="ht t-${h.tipo}">${h.tipo.replace(/_/g, ' ')}</span></td>
+        <td><span class="ht t-${h.tipo}">${TIPO_META[h.tipo] ? TIPO_META[h.tipo].label : h.tipo.replace(/_/g, ' ')}</span></td>
         <td class="num" style="color:var(--t3)">${esc(h.codigo) || '—'}</td>
         <td>${esc(h.descripcion || h.mensaje)}</td>
         <td class="r">${h.monto_liqui != null ? fARS(h.monto_liqui) : '—'}</td>
